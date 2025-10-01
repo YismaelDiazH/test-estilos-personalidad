@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Perfil de Desarrollador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-option:hover, .menu-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .quiz-option.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .result-card {
+            border-left-width: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-xl shadow-lg p-6 md:p-10 transition-all duration-500">
+        
+        <!-- Pantalla de Inicio / Menú -->
+        <div id="start-screen">
+            <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-900">Descubre tu Perfil de Desarrollador</h1>
+            <p class="mt-4 text-center text-gray-600">
+                Elige qué aspecto de tu perfil quieres descubrir. Puedes realizar los tests en el orden que prefieras.
+            </p>
+            <div class="mt-8 space-y-4">
+                 <button onclick="selectQuiz('negociacion')" class="w-full text-lg bg-blue-600 text-white font-bold py-4 px-8 rounded-lg hover:bg-blue-700 transition-all duration-300 shadow-md menu-button">
+                    Mi Estilo de Negociación
+                </button>
+                 <button onclick="selectQuiz('personalidad')" class="w-full text-lg bg-blue-600 text-white font-bold py-4 px-8 rounded-lg hover:bg-blue-700 transition-all duration-300 shadow-md menu-button">
+                    Mi Tipo de Personalidad
+                </button>
+                 <button onclick="selectQuiz('comunicacion')" class="w-full text-lg bg-blue-600 text-white font-bold py-4 px-8 rounded-lg hover:bg-blue-700 transition-all duration-300 shadow-md menu-button">
+                    Mi Estilo de Comunicación
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla del Cuestionario -->
+        <div id="question-screen" class="hidden">
+            <div class="mb-6">
+                <h2 id="quiz-title" class="text-xl font-bold text-center text-blue-600 mb-2"></h2>
+                <p id="progress-text" class="text-sm text-gray-500 text-center"></p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <h3 id="question-text" class="text-2xl font-semibold mb-6 text-center"></h3>
+            <div id="options-container" class="space-y-4">
+                <!-- Las opciones se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="hidden text-center">
+            <h2 id="result-quiz-title" class="text-xl font-semibold text-gray-500 mb-2"></h2>
+            <h1 id="result-title" class="text-4xl md:text-5xl font-bold text-blue-600 mb-4"></h1>
+            <p id="result-description" class="text-gray-700 text-lg mb-6"></p>
+            <button onclick="showMenu()" class="bg-gray-700 text-white font-bold py-3 px-8 rounded-lg hover:bg-gray-800 transition-colors duration-300 shadow-md">
+                Volver al Menú
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = {
+            negociacion: {
+                title: "Estilo de Negociación",
+                profiles: {
+                    competitivo: { title: "Competitivo", description: "Buscas ganar. Te centras en tus objetivos y defiendes tu postura con firmeza, viendo las discusiones técnicas como debates que deben tener un ganador claro." },
+                    colaborativo: { title: "Colaborativo", description: "Buscas la mejor solución para todos. Disfrutas explorando diferentes puntos de vista para encontrar una solución integradora que beneficie al proyecto y al equipo." },
+                    compromiso: { title: "Compromiso", description: "Buscas un punto medio. Estás dispuesto a ceder en algunos aspectos para llegar a un acuerdo rápido y funcional, asegurando que todos se sientan escuchados." },
+                    evasivo: { title: "Evasivo", description: "Evitas el conflicto. Prefieres delegar decisiones difíciles o esperar a que haya un consenso claro antes de tomar una postura, valorando la estabilidad por encima del debate." },
+                    acomodativo: { title: "Acomodativo", description: "Priorizas la relación y la armonía. Estás dispuesto a ceder en tus preferencias para mantener un buen ambiente de equipo y apoyar las decisiones de los demás." }
+                },
+                questions: [
+                    { text: "El equipo debate si usar un framework nuevo y popular o uno antiguo y estable. Tu postura es:", options: [ { text: "Impongo mi elección; la más nueva es técnicamente superior y es mi decisión final.", score: "competitivo" }, { text: "Propongo una Prueba de Concepto con ambos para que el equipo decida con datos.", score: "colaborativo" }, { text: "Sugiero usar el framework nuevo para partes no críticas y el antiguo para el core.", score: "compromiso" }, { text: "Prefiero que el arquitecto principal decida; me adapto a lo que elija.", score: "evasivo" }, { text: "Acepto el framework con el que el equipo se sienta más cómodo para mantener la armonía.", score: "acomodativo" } ] },
+                    { text: "Un cliente pide una funcionalidad extra que impactará la fecha de entrega. Tú:", options: [ { text: "Le explico que es imposible sin mover la fecha y le hago elegir: o lo nuevo o la fecha.", score: "competitivo" }, { text: "Me reúno con cliente y equipo para ver si podemos simplificar otra cosa para incluirla.", score: "colaborativo" }, { text: "Ofrezco entregar una versión 'ligera' de la funcionalidad en la fecha pactada.", score: "compromiso" }, { text: "Paso el tema al Project Manager. No es mi responsabilidad negociar el alcance.", score: "evasivo" }, { text: "Acepto el reto. Ya veremos cómo recuperamos el tiempo, no quiero decirle 'no' al cliente.", score: "acomodativo" } ] },
+                    { text: "En una revisión de código, un compañero critica duramente tu solución. Tu reacción es:", options: [ { text: "Defiendo mi código punto por punto. Tiene sus razones y no lo cambiaré fácilmente.", score: "competitivo" }, { text: "Le pregunto '¿Cómo lo habrías hecho tú?' para explorar su alternativa y mejorarla juntos.", score: "colaborativo" }, { text: "Acepto sus puntos más válidos y le pido que ceda en otros que son más de estilo.", score: "compromiso" }, { text: "Apruebo sus sugerencias sin debatir para cerrar el pull request rápido.", score: "evasivo" }, { text: "Le doy la razón y cambio todo lo que sugirió. Es más fácil que discutir.", score: "acomodativo" } ] },
+                    { text: "Se debe decidir la arquitectura: Monolito vs. Microservicios.", options: [ { text: "Microservicios es el estándar moderno. Es la única opción correcta y la voy a defender.", score: "competitivo" }, { text: "Organicemos una sesión para mapear los requisitos y ver qué arquitectura nos beneficia más a largo plazo.", score: "colaborativo" }, { text: "Podemos empezar con un 'monolito modular' que sea fácil de separar en el futuro.", score: "compromiso" }, { text: "Ambas tienen ventajas. Prefiero esperar a que haya un consenso más claro en el equipo.", score: "evasivo" }, { text: "El Tech Lead prefiere Monolito, así que confío en su experiencia y apoyo su decisión.", score: "acomodativo" } ] },
+                    { text: "El presupuesto para herramientas de desarrollo es limitado.", options: [ { text: "Lucho por la herramienta que considero esencial, aunque otros no obtengan la suya.", score: "competitivo" }, { text: "Hago una lista de todas las necesidades y busco soluciones (incluso open source) que beneficien a la mayoría.", score: "colaborativo" }, { text: "Propongo licencias compartidas o versiones gratuitas para que todos tengamos algo.", score: "compromiso" }, { text: "Es un tema administrativo. Usaré lo que me den.", score: "evasivo" }, { text: "Renuncio a la herramienta que quería para que un compañero pueda tener la que necesita más.", score: "acomodativo" } ] },
+                    { text: "Surge un bug crítico y dos áreas se culpan mutuamente (frontend/backend).", options: [ { text: "Demuestro con logs y datos que el error no está en mi área de responsabilidad.", score: "competitivo" }, { text: "Organizo una llamada con ambos equipos para depurar juntos y encontrar la causa raíz.", score: "colaborativo" }, { text: "Propongo un parche temporal en mi lado para mitigar el problema mientras se investiga.", score: "compromiso" }, { text: "Me concentro en mis tareas hasta que se aclare oficialmente a quién le corresponde.", score: "evasivo" }, { text: "Aunque no sea mi culpa, ofrezco mi ayuda para solucionarlo y calmar la situación.", score: "acomodativo" } ] },
+                    { text: "Se discute si adoptar 'pair programming' de forma obligatoria.", options: [ { text: "Expreso mi opinión (a favor o en contra) y argumento por qué la otra opción es ineficiente.", score: "competitivo" }, { text: "Sugiero un experimento: probémoslo en un sprint y luego decidamos como equipo con datos reales.", score: "colaborativo" }, { text: "Propongo que sea obligatorio para tareas críticas o para nuevos miembros, pero opcional para el resto.", score: "compromiso" }, { text: "Me da igual. Me adaptaré a la política que se decida.", score: "evasivo" }, { text: "A varios compañeros les gusta la idea, así que los apoyaré aunque no me encante.", score: "acomodativo" } ] }
+                ]
+            },
+            personalidad: {
+                title: "Tipo de Personalidad",
+                profiles: {
+                    psicologico: { title: "Psicológico 🧠", description: "Te guías por la lógica y el análisis. Disfrutas entendiendo sistemas complejos, investigando arquitecturas y basando tus decisiones en datos y principios técnicos sólidos." },
+                    emocional: { title: "Emocional 💚", description: "Te guías por la empatía y la conexión humana. Valoras la armonía del equipo, te preocupas por el impacto de la tecnología en las personas y buscas crear un ambiente de trabajo positivo." },
+                    conductual: { title: "Conductual 🤝", description: "Te guías por la acción y los resultados. Eres una persona práctica que prefiere experimentar, construir y ver las cosas funcionando. Aprender haciendo es tu lema." }
+                },
+                questions: [
+                    { text: "Cuando te enfrentas a un bug que no entiendes, ¿qué haces primero?", options: [ { text: "Leo la documentación y teorizo sobre las posibles causas sistemáticamente.", score: "psicologico" }, { text: "Le pregunto a un compañero si ha visto algo similar; resolverlo juntos es menos frustrante.", score: "emocional" }, { text: "Empiezo a poner 'console.log' en todas partes para ver qué está pasando en tiempo real.", score: "conductual" } ] },
+                    { text: "Un nuevo framework se anuncia. Tu reacción es:", options: [ { text: "Investigo su arquitectura, leo el 'whitepaper' y comparo sus benchmarks.", score: "psicologico" }, { text: "Me emociono por las posibilidades y cómo podría mejorar la vida del equipo.", score: "emocional" }, { text: "Lo instalo en una rama de prueba y trato de construir algo pequeño para ver cómo se siente.", score: "conductual" } ] },
+                    { text: "Elige tu parte favorita del proceso de desarrollo:", options: [ { text: "La fase de diseño y arquitectura, donde se define el plan maestro.", score: "psicologico" }, { text: "La 'demo' al final del sprint, donde el equipo celebra el progreso.", score: "emocional" }, { text: "Escribir el código, ver las pruebas pasar a verde y hacer 'commit'.", score: "conductual" } ] },
+                    { text: "Recibes feedback: 'esto podría ser más eficiente'. Tú...", options: [ { text: "Analizo la complejidad algorítmica (Big O) de ambas soluciones para verificarlo.", score: "psicologico" }, { text: "Pienso en la intención de mi compañero. ¿Busca ayudar o competir?", score: "emocional" }, { text: "Refactorizo el código, ejecuto las pruebas y mido el tiempo para ver la diferencia.", score: "conductual" } ] },
+                    { text: "Se necesita documentar una API compleja. Tú:", options: [ { text: "Creo diagramas UML, especifico cada tipo de dato y explico la lógica.", score: "psicologico" }, { text: "Escribo una guía 'Getting Started' con ejemplos amigables para que nadie se abrume.", score: "emocional" }, { text: "Uso una herramienta como Swagger para generar la documentación de forma automática desde el código.", score: "conductual" } ] },
+                    { text: "La metodología del equipo cambia de Scrum a Kanban. Tú:", options: [ { text: "Leo sobre los principios de Kanban, 'Lead Time' y 'Cycle Time' para entender el porqué.", score: "psicologico" }, { text: "Me preocupo por cómo afectará al equipo y a nuestra forma de interactuar.", score: "emocional" }, { text: "Simplemente muevo mis tareas al nuevo tablero y me enfoco en el límite de 'WIP'.", score: "conductual" } ] },
+                    { text: "Al elegir una librería externa, ¿qué es lo más importante?", options: [ { text: "La calidad de su código fuente y si sigue los principios de diseño.", score: "psicologico" }, { text: "El tamaño y la amabilidad de su comunidad en GitHub o Discord.", score: "emocional" }, { text: "La calidad de los ejemplos en su documentación para poder empezar a usarla ya.", score: "conductual" } ] }
+                ]
+            },
+            comunicacion: {
+                title: "Estilo de Comunicación",
+                profiles: {
+                    relacionador: { title: "Relacionador", description: "Te comunicas para conectar. Valoras las relaciones personales, buscas crear un ambiente de confianza y a menudo usas anécdotas o preguntas personales para romper el hielo." },
+                    persuasivo: { title: "Persuasivo", description: "Te comunicas para inspirar. Eres energético, carismático y buscas 'vender' tus ideas, motivando a los demás con una visión positiva del futuro." },
+                    analitico: { title: "Analítico", description: "Te comunicas con datos y hechos. Prefieres la precisión, la lógica y la información detallada. Aportas pruebas, métricas y contexto para evitar ambigüedades." },
+                    directivo: { title: "Directivo", description: "Te comunicas para actuar. Eres conciso, vas al grano y te centras en los resultados y las acciones a tomar. La eficiencia en la comunicación es tu prioridad." }
+                },
+                questions: [
+                    { text: "Al presentar una nueva funcionalidad al equipo, tu enfoque es:", options: [ { text: "Comienzo preguntando cómo están y conectando la funcionalidad con su trabajo previo.", score: "relacionador" }, { text: "Presento una visión emocionante de cómo esto revolucionará la experiencia del usuario.", score: "persuasivo" }, { text: "Muestro diagramas de flujo, métricas esperadas y el detalle técnico.", score: "analitico" }, { text: "Voy al grano: 'Esto es lo que hay que hacer, estas son las tareas y el plazo'.", score: "directivo" } ] },
+                    { text: "Escribiendo un correo para reportar un problema, tú:", options: [ { text: "Empiezo con un saludo amistoso y ofrezco mi ayuda para solucionarlo juntos.", score: "relacionador" }, { text: "Enfatizo el impacto positivo que tendrá resolver el problema rápidamente.", score: "persuasivo" }, { text: "Enumero los pasos exactos para reproducir el error, con logs y capturas.", score: "analitico" }, { text: "Pongo en el asunto 'URGENTE' y en el cuerpo 'El sistema X está caído. Arreglo inmediato'.", score: "directivo" } ] },
+                    { text: "Tu forma preferida de documentar el código es:", options: [ { text: "En el README, explicando la historia del proyecto y dando crédito a los contribuidores.", score: "relacionador" }, { text: "Con ejemplos que 'venden' lo fácil y potente que es usar esa función.", score: "persuasivo" }, { text: "Comentarios JSDoc en cada función, explicando cada parámetro y retorno.", score: "analitico" }, { text: "Comentarios cortos y precisos solo donde el código no es auto-evidente.", score: "directivo" } ] },
+                    { text: "En una reunión diaria (stand-up), tu actualización suena como:", options: [ { text: "'Ayer ayudé a María con un bloqueo y hoy seguiré con mi tarea. ¡Buen trabajo todos!'", score: "relacionador" }, { text: "'Avancé mucho y estoy seguro de que para mañana tendremos una demo increíble'.", score: "persuasivo" }, { text: "'Ayer completé el 80% de la tarea T-123. El PR tiene 3 archivos modificados. Sin bloqueos'.", score: "analitico" }, { text: "'Ayer: terminé T-123. Hoy: T-456. Sin bloqueos'.", score: "directivo" } ] },
+                    { text: "Un miembro junior no entiende un concepto. Tú:", options: [ { text: "Le digo 'No te preocupes, a mí también me costó. ¿Tomamos un café y lo dibujamos?'", score: "relacionador" }, { text: "Le explico cómo ese concepto le ayudará a ser un desarrollador senior y crear cosas asombrosas.", score: "persuasivo" }, { text: "Le envío enlaces a 3 artículos técnicos, 2 videos y la documentación oficial.", score: "analitico" }, { text: "Abro el código y le digo 'Mira: el servicio A llama al B. Entendido. Siguiente'.", score: "directivo" } ] },
+                    { text: "Debes explicar por qué elegiste la tecnología 'A' sobre la 'B'.", options: [ { text: "Explico que 'A' es la que el equipo ya conoce, lo que nos hará sentir más cómodos.", score: "relacionador" }, { text: "Muestro un prototipo brillante hecho con 'A' y destaco cómo nos permitirá innovar.", score: "persuasivo" }, { text: "Presento una tabla comparativa con más de 20 criterios: rendimiento, coste, licencias, etc.", score: "analitico" }, { text: "'A' es más rápida, más barata y más segura. La decisión es obvia.", score: "directivo" } ] },
+                    { text: "Al nombrar una variable que guarda el nombre de usuario, la llamas:", options: [ { text: "`nombreDelUsuarioQueNosVisita`", score: "relacionador" }, { text: "`currentUserIdentifier`", score: "persuasivo" }, { text: "`str_user_name_max32`", score: "analitico" }, { text: "`userName`", score: "directivo" } ] }
+                ]
+            }
+        };
+
+        let currentQuizKey = '';
+        let currentQuestionIndex = 0;
+        let scores = {};
+        
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        function selectQuiz(quizKey) {
+            currentQuizKey = quizKey;
+            startScreen.classList.add('hidden');
+            setupQuiz();
+        }
+
+        function setupQuiz() {
+            const quiz = quizData[currentQuizKey];
+            scores = {};
+            Object.keys(quiz.profiles).forEach(key => scores[key] = 0);
+            currentQuestionIndex = 0;
+            
+            document.getElementById('quiz-title').textContent = quiz.title;
+            questionScreen.classList.remove('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const quiz = quizData[currentQuizKey];
+            const question = quiz.questions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = question.text;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option.text;
+                button.className = 'w-full text-left p-4 border-2 border-gray-300 rounded-lg quiz-option transition-all duration-200';
+                button.onclick = () => selectOption(option.score, button);
+                optionsContainer.appendChild(button);
+            });
+            updateProgress();
+        }
+
+        function selectOption(scoreKey, button) {
+            scores[scoreKey]++;
+            
+            const options = document.getElementById('options-container').children;
+            for(let opt of options) {
+                opt.classList.remove('selected');
+                opt.disabled = true;
+            }
+            button.classList.add('selected');
+
+            setTimeout(() => {
+                const quiz = quizData[currentQuizKey];
+                if (currentQuestionIndex < quiz.questions.length - 1) {
+                    currentQuestionIndex++;
+                    displayQuestion();
+                } else {
+                    calculateResult();
+                }
+            }, 300);
+        }
+
+
+
+        function updateProgress() {
+            const quiz = quizData[currentQuizKey];
+            const totalQuestions = quiz.questions.length;
+            document.getElementById('progress-text').textContent = `Pregunta ${currentQuestionIndex + 1} de ${totalQuestions}`;
+            const progressPercentage = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+        }
+        
+        function calculateResult() {
+            let maxScore = -1;
+            let resultKey = '';
+            for (const key in scores) {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    resultKey = key;
+                }
+            }
+            displayResult(resultKey);
+        }
+
+        function displayResult(resultKey) {
+            const quiz = quizData[currentQuizKey];
+            const profile = quiz.profiles[resultKey];
+            
+            document.getElementById('result-quiz-title').textContent = `Resultado: ${quiz.title}`;
+            document.getElementById('result-title').textContent = profile.title;
+            document.getElementById('result-description').textContent = profile.description;
+
+            questionScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        }
+
+        function showMenu() {
+            resultScreen.classList.add('hidden');
+            questionScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
+
